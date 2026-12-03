@@ -1,0 +1,41 @@
+# Hostinger Apache / public_html Configuration — Al-Taiba International
+Options -Indexes
+DirectoryIndex index.html
+
+# Protect server/package files if deployed to static public_html
+<FilesMatch "^(server\.js|package\.json|package-lock\.json)$">
+  Require all denied
+</FilesMatch>
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /
+
+  # Block access to node_modules on static hosting
+  RewriteRule ^node_modules(/|$) - [F,L]
+
+  # Clean route aliases matching server.js
+  RewriteRule ^packages/?$ packages.html [L]
+  RewriteRule ^(departures|schedule)/?$ departures.html [L]
+  RewriteRule ^(ziyarat|40-madina-ziyarat)/?$ ziyarat.html [L]
+  RewriteRule ^(custom-planner|planner)/?$ custom-planner.html [L]
+  RewriteRule ^services/?$ services.html [L]
+  RewriteRule ^gallery/?$ gallery.html [L]
+  RewriteRule ^(contact|branches)/?$ contact.html [L]
+  RewriteRule ^admin/?$ admin.html [L]
+  RewriteRule ^(scroll|scroll-animation|animation)/?$ scroll-animation/index.html [L]
+
+  # Generic clean .html fallback
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteCond %{REQUEST_FILENAME}.html -f
+  RewriteRule ^(.+?)/?$ $1.html [L]
+</IfModule>
+
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType image/jpeg "access plus 1 month"
+  ExpiresByType image/png "access plus 1 month"
+  ExpiresByType text/css "access plus 7 days"
+  ExpiresByType application/javascript "access plus 7 days"
+</IfModule>
